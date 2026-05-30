@@ -1,0 +1,1766 @@
+<!DOCTYPE html>
+<html lang="ms">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hikayat Hang Tuah — Warisan Naskah Filologi Melayu</title>
+    <meta name="description"
+        content="Eksplorasi digital naskah Hikayat Hang Tuah: flipbook interaktif, transliterasi, dan bibliografi filologi Melayu klasik." />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&family=Amiri:ital,wght@0,400;0,700;1,400&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+
+    <!-- PDF.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+    <style>
+        /* ===== RESET & TOKENS ===== */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --gold: #c9a84c;
+            --gold-light: #f0d080;
+            --gold-pale: #fdf3d8;
+            --ink: #1a1208;
+            --ink-soft: #3d3120;
+            --parchment: #fdf6ea;
+            --cream: #fff8f0;
+            --forest: #1a4a2e;
+            --forest-mid: #2d6a45;
+            --forest-pale: #e8f5ee;
+            --border: rgba(201, 168, 76, .25);
+            --shadow: 0 4px 24px rgba(26, 18, 8, .10);
+            --shadow-lg: 0 12px 48px rgba(26, 18, 8, .18);
+            --radius: 12px;
+            --radius-lg: 20px;
+            --font-serif: 'Playfair Display', Georgia, serif;
+            --font-sans: 'Inter', system-ui, sans-serif;
+            --font-arabic: 'Amiri', serif;
+            --transition: all .32s cubic-bezier(.4, 0, .2, 1);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background: var(--cream);
+            color: var(--ink);
+            overflow-x: hidden;
+            line-height: 1.7;
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+
+        /* ===== SCROLLBAR ===== */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--parchment);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--gold);
+            border-radius: 99px;
+        }
+
+        /* ===== UTILITIES ===== */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .section-tag {
+            display: inline-block;
+            font-family: var(--font-sans);
+            font-size: .7rem;
+            font-weight: 600;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: var(--gold);
+            border: 1px solid var(--gold);
+            border-radius: 99px;
+            padding: .3rem .9rem;
+            margin-bottom: 1rem;
+        }
+
+        .divider {
+            width: 60px;
+            height: 2px;
+            margin: 1rem 0;
+            background: linear-gradient(90deg, var(--gold), transparent);
+        }
+
+        .divider-center {
+            margin: 1rem auto;
+        }
+
+        /* ===== NAV ===== */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background: rgba(253, 246, 234, .92);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border);
+            transition: var(--transition);
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 70px;
+            padding: 0 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .nav-brand {
+            font-family: var(--font-serif);
+            font-size: 1.25rem;
+            color: var(--ink);
+            font-weight: 700;
+            letter-spacing: -.01em;
+        }
+
+        .nav-brand span {
+            color: var(--gold);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            font-size: .85rem;
+            font-weight: 500;
+            color: var(--ink-soft);
+            text-decoration: none;
+            position: relative;
+            padding-bottom: 2px;
+            transition: color .2s;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: var(--gold);
+            transform: scaleX(0);
+            transition: transform .25s;
+            transform-origin: left;
+        }
+
+        .nav-links a:hover {
+            color: var(--gold);
+        }
+
+        .nav-links a:hover::after {
+            transform: scaleX(1);
+        }
+
+        .nav-cta {
+            background: var(--gold);
+            color: var(--ink);
+            font-size: .8rem;
+            font-weight: 600;
+            padding: .5rem 1.3rem;
+            border-radius: 99px;
+            text-decoration: none;
+            transition: var(--transition);
+            border: none;
+            cursor: pointer;
+        }
+
+        .nav-cta:hover {
+            background: var(--gold-light);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px rgba(201, 168, 76, .4);
+        }
+
+        .nav-hamburger {
+            display: none;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--ink);
+        }
+
+        /* ===== HERO ===== */
+        #hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, var(--forest) 0%, #0e2e1c 60%, #0a1f14 100%);
+            padding-top: 70px;
+        }
+
+        .hero-bg-pattern {
+            position: absolute;
+            inset: 0;
+            opacity: .04;
+            background-image: radial-gradient(circle at 2px 2px, #fff 1px, transparent 0);
+            background-size: 28px 28px;
+        }
+
+        .hero-glow {
+            position: absolute;
+            top: -200px;
+            right: -200px;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(201, 168, 76, .18) 0%, transparent 70%);
+        }
+
+        .hero-inner {
+            position: relative;
+            z-index: 2;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 5rem 2rem;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: .5rem;
+            border: 1px solid rgba(201, 168, 76, .5);
+            color: var(--gold-light);
+            font-size: .7rem;
+            font-weight: 600;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            padding: .35rem 1rem;
+            border-radius: 99px;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-badge::before {
+            content: '◆';
+            font-size: .5rem;
+        }
+
+        .hero-title {
+            font-family: var(--font-serif);
+            font-size: clamp(2.2rem, 5vw, 3.8rem);
+            line-height: 1.15;
+            color: #fff;
+            font-weight: 700;
+            margin-bottom: 1.2rem;
+        }
+
+        .hero-title em {
+            color: var(--gold-light);
+            font-style: italic;
+        }
+
+        .hero-desc {
+            font-size: 1rem;
+            line-height: 1.8;
+            color: rgba(255, 255, 255, .75);
+            max-width: 480px;
+            margin-bottom: 2.5rem;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: .5rem;
+            background: var(--gold);
+            color: var(--ink);
+            font-weight: 600;
+            font-size: .9rem;
+            padding: .8rem 1.8rem;
+            border-radius: 99px;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .btn-primary:hover {
+            background: var(--gold-light);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(201, 168, 76, .4);
+        }
+
+        .btn-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: .5rem;
+            border: 1px solid rgba(255, 255, 255, .3);
+            color: #fff;
+            font-weight: 500;
+            font-size: .9rem;
+            padding: .8rem 1.8rem;
+            border-radius: 99px;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .btn-outline:hover {
+            background: rgba(255, 255, 255, .08);
+            border-color: rgba(255, 255, 255, .6);
+        }
+
+        .hero-img-card {
+            background: rgba(255, 255, 255, .06);
+            border: 1px solid rgba(201, 168, 76, .3);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            backdrop-filter: blur(8px);
+            transform: rotate(2deg);
+            transition: transform .5s;
+        }
+
+        .hero-img-card:hover {
+            transform: rotate(0deg);
+        }
+
+        .hero-img-card img {
+            width: 100%;
+            display: block;
+        }
+
+        /* ===== SECTION SHARED ===== */
+        section {
+            padding: 6rem 0;
+        }
+
+        /* ===== MANUSCRIPT SECTION ===== */
+        #manuscript {
+            background: var(--parchment);
+            position: relative;
+            overflow: hidden;
+        }
+
+        #manuscript::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            opacity: .03;
+            background-image: url("https://www.transparenttextures.com/patterns/old-paper.png");
+        }
+
+        .manuscript-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .manuscript-header h2 {
+            font-family: var(--font-serif);
+            font-size: clamp(1.8rem, 4vw, 2.6rem);
+            color: var(--ink);
+            margin-bottom: .5rem;
+        }
+
+        .manuscript-header p {
+            color: var(--ink-soft);
+            max-width: 580px;
+            margin: .8rem auto 0;
+            font-size: .95rem;
+        }
+
+        /* --- FLIPBOOK --- */
+        .flipbook-wrapper {
+            background: #1a1208;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-lg), 0 0 0 1px rgba(201, 168, 76, .2);
+            margin-bottom: 2.5rem;
+            position: relative;
+        }
+
+        .flipbook-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: .75rem;
+        }
+
+        .flipbook-title {
+            font-family: var(--font-serif);
+            color: var(--gold-light);
+            font-size: 1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+        }
+
+        .flipbook-controls {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+        }
+
+        .fb-btn {
+            background: rgba(201, 168, 76, .15);
+            border: 1px solid rgba(201, 168, 76, .3);
+            color: var(--gold-light);
+            border-radius: 8px;
+            padding: .4rem .7rem;
+            cursor: pointer;
+            font-size: .8rem;
+            display: flex;
+            align-items: center;
+            gap: .3rem;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        .fb-btn:hover {
+            background: rgba(201, 168, 76, .3);
+        }
+
+        .fb-btn:disabled {
+            opacity: .4;
+            cursor: not-allowed;
+        }
+
+        .fb-page-info {
+            color: rgba(255, 255, 255, .5);
+            font-size: .8rem;
+            min-width: 80px;
+            text-align: center;
+        }
+
+        .flipbook-stage {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 520px;
+            overflow: hidden;
+            border-radius: 10px;
+            background: #111;
+        }
+
+        #flipbook-canvas {
+            max-width: 100%;
+            max-height: 520px;
+            border-radius: 6px;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, .6);
+            transform-origin: center center;
+            transition: transform .25s ease;
+            cursor: zoom-in;
+        }
+
+        #flipbook-canvas.zoomed {
+            cursor: zoom-out;
+        }
+
+        /* Page turn animation overlay */
+        .page-turn-overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .flip-anim {
+            animation: flipPage .45s cubic-bezier(.4, 0, .2, 1) forwards;
+        }
+
+        @keyframes flipPage {
+            0% {
+                opacity: 1;
+                transform: translateX(0) scale(1) blur(0px);
+                filter: blur(0px);
+            }
+
+            30% {
+                opacity: 0;
+                transform: translateX(-32px) scale(.97);
+                filter: blur(4px);
+            }
+
+            31% {
+                opacity: 0;
+                transform: translateX(32px) scale(.97);
+                filter: blur(4px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateX(0) scale(1);
+                filter: blur(0px);
+            }
+        }
+
+        .pdf-loading {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            color: var(--gold-light);
+        }
+
+        .pdf-spinner {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 3px solid rgba(201, 168, 76, .2);
+            border-top-color: var(--gold);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Zoom overlay */
+        #zoom-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 999;
+            background: rgba(0, 0, 0, .92);
+            backdrop-filter: blur(8px);
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        #zoom-overlay.active {
+            display: flex;
+        }
+
+        #zoom-canvas {
+            max-width: 90vw;
+            max-height: 85vh;
+            border-radius: 8px;
+            box-shadow: 0 20px 80px rgba(0, 0, 0, .8);
+            transform-origin: center;
+            cursor: grab;
+            transition: transform .15s ease;
+        }
+
+        #zoom-canvas:active {
+            cursor: grabbing;
+        }
+
+        .zoom-controls-bar {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+        }
+
+        .zoom-btn {
+            background: rgba(255, 255, 255, .12);
+            border: 1px solid rgba(255, 255, 255, .2);
+            color: #fff;
+            border-radius: 8px;
+            padding: .5rem .9rem;
+            cursor: pointer;
+            font-size: .85rem;
+            display: flex;
+            align-items: center;
+            gap: .4rem;
+            transition: background .2s;
+        }
+
+        .zoom-btn:hover {
+            background: rgba(255, 255, 255, .22);
+        }
+
+        #zoom-close {
+            position: fixed;
+            top: 1.5rem;
+            right: 1.5rem;
+            background: rgba(255, 255, 255, .1);
+            border: 1px solid rgba(255, 255, 255, .2);
+            color: #fff;
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: background .2s;
+        }
+
+        #zoom-close:hover {
+            background: rgba(255, 255, 255, .22);
+        }
+
+        /* Manuscript Jawi split viewer */
+        .manuscript-split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .ms-panel {
+            padding: 2.5rem;
+            overflow-y: auto;
+        }
+
+        .ms-panel-left {
+            background: #fef9f0;
+            border-right: 1px solid var(--border);
+        }
+
+        .ms-panel-right {
+            background: var(--cream);
+        }
+
+        .ms-label {
+            font-size: .7rem;
+            font-weight: 700;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+        }
+
+        .ms-label-jawi {
+            color: var(--gold);
+        }
+
+        .ms-label-latin {
+            color: var(--forest-mid);
+        }
+
+        .jawi-text {
+            font-family: var(--font-arabic);
+            font-size: 1.8rem;
+            line-height: 2.4;
+            direction: rtl;
+            text-align: right;
+            color: var(--ink);
+        }
+
+        .jawi-text p {
+            margin-bottom: .5rem;
+            opacity: .88;
+        }
+
+        .latin-text {
+            font-style: italic;
+            color: var(--ink-soft);
+            line-height: 2;
+            font-size: 1rem;
+        }
+
+        .latin-text p {
+            margin-bottom: 1.2rem;
+        }
+
+        .latin-text p::before {
+            content: '"';
+        }
+
+        .latin-text p::after {
+            content: '"';
+        }
+
+        .ms-footer {
+            border-top: 1px solid var(--border);
+            margin-top: 2rem;
+            padding-top: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: .78rem;
+            color: var(--ink-soft);
+        }
+
+        .ms-footer a {
+            color: var(--gold);
+            text-decoration: none;
+        }
+
+        .ms-footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* ===== BIBLIOGRAPHY SECTION ===== */
+        #bibliography {
+            background: #fff;
+        }
+
+        .bib-header {
+            margin-bottom: 3rem;
+        }
+
+        .bib-header h2 {
+            font-family: var(--font-serif);
+            font-size: clamp(1.8rem, 4vw, 2.6rem);
+            color: var(--ink);
+        }
+
+        .bib-header p {
+            color: var(--ink-soft);
+            margin-top: .5rem;
+            font-size: .95rem;
+            max-width: 540px;
+        }
+
+        .bib-filter {
+            display: flex;
+            gap: .5rem;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+        }
+
+        .bib-chip {
+            background: var(--parchment);
+            border: 1px solid var(--border);
+            color: var(--ink-soft);
+            font-size: .78rem;
+            font-weight: 500;
+            padding: .4rem 1rem;
+            border-radius: 99px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .bib-chip:hover,
+        .bib-chip.active {
+            background: var(--gold);
+            border-color: var(--gold);
+            color: var(--ink);
+        }
+
+        .bib-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .bib-card {
+            display: grid;
+            grid-template-columns: 4px 1fr;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: 0 2px 12px rgba(26, 18, 8, .06);
+            background: #fff;
+            border: 1px solid rgba(26, 18, 8, .07);
+            transition: var(--transition);
+        }
+
+        .bib-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .bib-card-accent {
+            background: var(--gold);
+        }
+
+        .bib-card-accent.primary {
+            background: var(--gold);
+        }
+
+        .bib-card-accent.critical {
+            background: var(--forest-mid);
+        }
+
+        .bib-card-accent.academic {
+            background: #7c5cbf;
+        }
+
+        .bib-card-accent.digital {
+            background: #2178c4;
+        }
+
+        .bib-card-body {
+            padding: 1.5rem 1.8rem;
+        }
+
+        .bib-type {
+            font-size: .68rem;
+            font-weight: 700;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            margin-bottom: .5rem;
+        }
+
+        .bib-type.primary {
+            color: var(--gold);
+        }
+
+        .bib-type.critical {
+            color: var(--forest-mid);
+        }
+
+        .bib-type.academic {
+            color: #7c5cbf;
+        }
+
+        .bib-type.digital {
+            color: #2178c4;
+        }
+
+        .bib-author {
+            font-weight: 600;
+            font-size: 1rem;
+            color: var(--ink);
+            margin-bottom: .3rem;
+        }
+
+        .bib-ref {
+            font-style: italic;
+            color: var(--ink-soft);
+            font-size: .9rem;
+            line-height: 1.6;
+            margin-bottom: .75rem;
+        }
+
+        .bib-desc {
+            font-size: .85rem;
+            color: #4a4030;
+            line-height: 1.7;
+        }
+
+        .bib-link {
+            display: inline-flex;
+            align-items: center;
+            gap: .3rem;
+            margin-top: .75rem;
+            font-size: .78rem;
+            color: var(--gold);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .bib-link:hover {
+            text-decoration: underline;
+        }
+
+        /* ===== VIDEO SECTION ===== */
+        #video {
+            background: var(--ink);
+        }
+
+        .video-inner {
+            text-align: center;
+        }
+
+        .video-inner h2 {
+            font-family: var(--font-serif);
+            font-size: clamp(1.8rem, 4vw, 2.4rem);
+            color: #fff;
+            margin-bottom: .75rem;
+        }
+
+        .video-inner p {
+            color: rgba(255, 255, 255, .6);
+            margin-bottom: 2.5rem;
+            font-size: .95rem;
+        }
+
+
+
+        /* ===== MEMBERS SECTION ===== */
+        #members {
+            background: var(--parchment);
+        }
+
+        .members-header {
+            text-align: center;
+            margin-bottom: 3.5rem;
+        }
+
+        .members-header h2 {
+            font-family: var(--font-serif);
+            font-size: clamp(1.8rem, 4vw, 2.6rem);
+            color: var(--ink);
+        }
+
+        .members-header p {
+            color: var(--ink-soft);
+            margin-top: .6rem;
+            font-size: .95rem;
+        }
+
+        .members-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .member-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.8rem 1.2rem;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(26, 18, 8, .05);
+            transition: var(--transition);
+        }
+
+        .member-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow);
+            border-color: var(--gold);
+        }
+
+
+        .member-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            margin: 0 auto 1rem;
+            background: var(--parchment);
+            border: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gold);
+            font-size: 1.5rem;
+        }
+
+
+        .member-name {
+            font-weight: 600;
+            font-size: .9rem;
+            color: var(--ink);
+            margin-bottom: .2rem;
+        }
+
+        .member-role {
+            font-size: .75rem;
+            color: var(--forest-mid);
+            font-weight: 600;
+            letter-spacing: .04em;
+        }
+
+        .member-id {
+            font-size: .7rem;
+            color: var(--ink-soft);
+            opacity: .6;
+            margin-top: .4rem;
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            background: var(--ink);
+            color: rgba(255, 255, 255, .7);
+            padding: 3rem 2rem;
+            border-top: 1px solid rgba(201, 168, 76, .15);
+        }
+
+        .footer-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+        }
+
+        .footer-brand {
+            font-family: var(--font-serif);
+            font-size: 1.1rem;
+            color: #fff;
+            margin-bottom: .4rem;
+        }
+
+        .footer-copy {
+            font-size: .78rem;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .footer-links a {
+            font-size: .8rem;
+            color: rgba(255, 255, 255, .5);
+            text-decoration: none;
+            transition: color .2s;
+        }
+
+        .footer-links a:hover {
+            color: var(--gold);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 900px) {
+            .hero-inner {
+                grid-template-columns: 1fr;
+                gap: 2.5rem;
+            }
+
+            .hero-img-card {
+                display: none;
+            }
+
+            .manuscript-split {
+                grid-template-columns: 1fr;
+            }
+
+            .ms-panel-left {
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+            }
+
+        }
+
+        @media (max-width: 640px) {
+            .nav-links {
+                display: none;
+            }
+
+            .nav-hamburger {
+                display: flex;
+            }
+
+            section {
+                padding: 4rem 0;
+            }
+
+            .container {
+                padding: 0 1.25rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ===== ZOOM OVERLAY ===== -->
+    <div id="zoom-overlay" role="dialog" aria-modal="true" aria-label="Zoom naskah">
+        <button id="zoom-close" title="Tutup"><span class="material-symbols-outlined">close</span></button>
+        <canvas id="zoom-canvas"></canvas>
+        <div class="zoom-controls-bar">
+            <button class="zoom-btn" id="zoom-out-btn"><span class="material-symbols-outlined">remove</span>
+                Perkecil</button>
+            <span id="zoom-percent" style="color:#fff;font-size:.85rem;min-width:50px;text-align:center">100%</span>
+            <button class="zoom-btn" id="zoom-in-btn"><span class="material-symbols-outlined">add</span>
+                Perbesar</button>
+            <button class="zoom-btn" id="zoom-fit-btn"><span class="material-symbols-outlined">fit_screen</span>
+                Fit</button>
+            <button class="zoom-btn" id="zoom-prev"><span class="material-symbols-outlined">arrow_back</span></button>
+            <button class="zoom-btn" id="zoom-next"><span
+                    class="material-symbols-outlined">arrow_forward</span></button>
+        </div>
+    </div>
+
+    <!-- ===== HEADER ===== -->
+    <header>
+        <nav>
+            <div class="nav-brand">Filologi <span>Lanjut</span></div>
+            <div class="nav-links">
+                <a href="#manuscript">Naskah</a>
+                <a href="#bibliography">Bibliografi</a>
+                <a href="#video">Video</a>
+                <a href="#members">Anggota</a>
+
+            </div>
+            <button class="nav-hamburger" id="hamburger-btn" aria-label="Menu">
+                <span class="material-symbols-outlined">menu</span>
+            </button>
+        </nav>
+    </header>
+
+    <!-- ===== HERO ===== -->
+    <section id="hero">
+        <div class="hero-bg-pattern"></div>
+        <div class="hero-glow"></div>
+        <div class="hero-inner">
+            <div>
+                <div class="hero-badge">Arsip Digital · Filologi Lanjut</div>
+                <h1 class="hero-title">
+                    Hikayat Hang Tuah<br />
+                    <em>Pelestarian Naskah<br />Melayu Klasik</em>
+                </h1>
+                <p class="hero-desc">
+                    Penelusuran akademik mendalam terhadap warisan literasi Melayu melalui kritik teks,
+                    kodikologi, dan transliterasi naskah epik kepahlawanan nusantara.
+                </p>
+                <div class="hero-actions">
+                    <a href="#manuscript" class="btn-primary">
+                        <span class="material-symbols-outlined" style="font-size:1.1rem">menu_book</span>
+                        Buka Flipbook
+                    </a>
+                    <a href="#bibliography" class="btn-outline">
+                        <span class="material-symbols-outlined" style="font-size:1.1rem">library_books</span>
+                        Bibliografi
+                    </a>
+                </div>
+            </div>
+            <div class="hero-img-card">
+                <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuBKkCttjZ7lDQMuxp8eLeMSgINXfnno71UaNuisYB52NBtI6-ue9We1klwsYOWlfB3d1P6KLruGGPstKH4LWocHEz5wPEwVI1UyQ9Ib-H_s5i6rn1rtMyZv10_fcAmZ9-dN1KLLVZ0r1IVnxGjD0B2YavCAMq0ovw3QqD53YhmsPMu9r-_g97bIbD6xw813TH-NSAwVhmXWyfZaQjHR--BVDhT0zJIYY7R3DtCogiY_zDNZXG-PbU1VMfjJw_khBeTHaDCAqEo"
+                    alt="Naskah hikayat kuno di atas perkamen" />
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== MANUSCRIPT SECTION ===== -->
+    <section id="manuscript">
+        <div class="container">
+            <div class="manuscript-header">
+                <span class="section-tag">Naskah Asli · Hikayat.pdf</span>
+                <h2>Flipbook Naskah Hikayat Hang Tuah</h2>
+                <div class="divider divider-center"></div>
+                <p>Jelajahi halaman-halaman naskah asli. Klik gambar untuk membuka mode zoom presentasi layar penuh.</p>
+            </div>
+
+            <!-- FLIPBOOK PLAYER -->
+            <div class="flipbook-wrapper">
+                <div class="flipbook-toolbar">
+                    <div class="flipbook-title">
+                        <span class="material-symbols-outlined" style="font-size:1.1rem">auto_stories</span>
+                        Hikayat Hang Tuah &mdash; Naskah Asli
+                    </div>
+                    <div class="flipbook-controls">
+                        <button class="fb-btn" id="fb-prev" disabled>
+                            <span class="material-symbols-outlined" style="font-size:1rem">arrow_back</span> Sebelum
+                        </button>
+                        <span class="fb-page-info" id="fb-page-info">–</span>
+                        <button class="fb-btn" id="fb-next" disabled>
+                            Lanjut <span class="material-symbols-outlined" style="font-size:1rem">arrow_forward</span>
+                        </button>
+                        <button class="fb-btn" id="fb-zoom-btn" disabled>
+                            <span class="material-symbols-outlined" style="font-size:1rem">zoom_in</span> Zoom
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flipbook-stage">
+                    <div class="pdf-loading" id="pdf-loading">
+                        <div class="pdf-spinner"></div>
+                        <span style="font-size:.85rem">Memuat naskah PDF…</span>
+                    </div>
+                    <canvas id="flipbook-canvas" style="display:none"></canvas>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ===== BIBLIOGRAPHY SECTION ===== -->
+    <section id="bibliography">
+        <div class="container">
+            <div
+                style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1.5rem;margin-bottom:1.5rem">
+                <div class="bib-header">
+                    <span class="section-tag">Bibliografi Filologi Lanjut</span>
+                    <h2>Daftar Pustaka &amp; Rujukan</h2>
+                    <p>Sumber primer, terjemahan, dan kajian akademik yang menjadi fondasi penelitian filologi ini.</p>
+                </div>
+                <span class="material-symbols-outlined"
+                    style="font-size:2.8rem;color:var(--gold);font-variation-settings:'FILL' 1">auto_stories</span>
+            </div>
+
+            <div class="bib-filter" id="bib-filter">
+                <button class="bib-chip active" data-filter="all">Semua</button>
+                <button class="bib-chip" data-filter="primary">Sumber Primer</button>
+                <button class="bib-chip" data-filter="critical">Edisi Kritis</button>
+                <button class="bib-chip" data-filter="academic">Kajian Akademik</button>
+                <button class="bib-chip" data-filter="digital">Digital &amp; Online</button>
+            </div>
+
+            <div class="bib-grid" id="bib-grid">
+
+                <!-- 1 -->
+                <div class="bib-card" data-cat="primary">
+                    <div class="bib-card-accent primary"></div>
+                    <div class="bib-card-body">
+                        <div class="bib-type primary">Sumber Primer &amp; Edisi Dasar</div>
+                        <div class="bib-author">Ahmad, K. (Ed.). (1964)</div>
+                        <div class="bib-ref">Hikayat Hang Tuah (menurut naskah Dewan Bahasa dan Pustaka). Kuala Lumpur:
+                            Dewan Bahasa dan Pustaka.</div>
+                        <div class="bib-desc">Edisi klasik ini menjadi teks standar modern yang paling banyak digunakan
+                            — naskah panjang (~146.000 kata) yang menceritakan petualangan Laksamana Hang Tuah sebagai
+                            pahlawan Melaka yang setia, bijaksana, dan mahir diplomasi. Sangat berguna untuk analisis
+                            <em>local wisdom</em> seperti loyalitas terhadap penguasa versus keadilan pribadi (konflik
+                            Hang Tuah–Hang Jebat).
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2 -->
+                <div class="bib-card" data-cat="critical">
+                    <div class="bib-card-accent critical"></div>
+                    <div class="bib-card-body">
+                        <div class="bib-type critical">Analisis Sastra &amp; Epik</div>
+                        <div class="bib-author">Braginsky, V. I. (1990)</div>
+                        <div class="bib-ref">Hikayat Hang Tuah: Malay epic and Muslim mirror.</div>
+                        <div class="bib-desc">Braginsky menganalisis Hikayat Hang Tuah sebagai epik Melayu yang
+                            mencerminkan nilai-nilai Islam dan budaya abad ke-17. Ia membahas struktur narasi, hubungan
+                            penguasa-rakyat, serta elemen "Muslim mirror" yang menjadikan teks ini cermin moral. Relevan
+                            untuk memahami glokalisasi karena menyoroti universalitas tema kesetiaan dan diplomasi.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3 -->
+                <div class="bib-card" data-cat="critical">
+                    <div class="bib-card-accent critical"></div>
+                    <div class="bib-card-body">
+                        <div class="bib-type critical">Terjemahan Otoritatif</div>
+                        <div class="bib-author">Haji Salleh, M. (Trans.) &amp; Robson, R. (Ed.). (2011)</div>
+                        <div class="bib-ref">The Epic of Hang Tuah. Kuala Lumpur: Institut Terjemahan Negara Malaysia.
+                        </div>
+                        <div class="bib-desc">Terjemahan bahasa Inggris paling lengkap dari Hikayat Hang Tuah. Muhammad
+                            Haji Salleh berhasil menyampaikan nuansa sastra Melayu ke dalam bahasa Inggris yang indah
+                            dan mudah dibaca, dilengkapi pengantar mendalam tentang konteks budaya. Ideal untuk audiens
+                            global dan untuk proyek pendidikan multikultural.</div>
+                    </div>
+                </div>
+
+                <!-- 4 -->
+                <div class="bib-card" data-cat="digital">
+                    <div class="bib-card-accent digital"></div>
+                    <div class="bib-card-body">
+                        <div class="bib-type digital">Sumber Digital Primer</div>
+                        <div class="bib-author">Perpustakaan Nasional Republik Indonesia. (n.d.)</div>
+                        <div class="bib-ref">Hikayat Hang Tuah [Naskah digital].</div>
+                        <div class="bib-desc">Sumber primer digital yang memberikan akses langsung ke naskah asli (versi
+                            digital). Meski akses dari luar Indonesia kadang terbatas, ini menjadi referensi penting
+                            untuk studi filologi dan perbandingan teks. Berguna untuk peneliti yang ingin melihat bentuk
+                            asli hikayat sebelum diterjemahkan.</div>
+                        <a class="bib-link"
+                            href="https://ipusnas2.perpusnas.go.id/book/9a3950bf-fba0-45ba-8577-a99ed78144c7"
+                            target="_blank">
+                            <span class="material-symbols-outlined" style="font-size:.9rem">link</span> Buka Sumber
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 5 -->
+                <div class="bib-card" data-cat="academic">
+                    <div class="bib-card-accent academic"></div>
+                    <div class="bib-card-body">
+                        <div class="bib-type academic">Kajian Ikonografi</div>
+                        <div class="bib-author">Rodi, R. C. (2021)</div>
+                        <div class="bib-ref">Hang Tuah: A Malay icon transcending time. <em>International Journal of
+                                Academic Research in Business and Social Sciences</em>, 11(7), 1285–1306.</div>
+                        <div class="bib-desc">Artikel ini membahas Hang Tuah sebagai ikon Melayu yang melampaui zaman,
+                            dengan fokus pada bukti historis keberadaannya (lahir sekitar 1431) dan perannya sebagai
+                            prajurit, laksamana, dan diplomat di bawah empat sultan Melaka. Menekankan tujuh elemen
+                            karakter unggul yang relevan untuk pendidikan karakter generasi muda.</div>
+                        <a class="bib-link"
+                            href="https://kwpublications.com/papers_submitted/15280/hang-tuah-a-malay-icon-transcending-time.pdf"
+                            target="_blank">
+                            <span class="material-symbols-outlined" style="font-size:.9rem">picture_as_pdf</span> Unduh
+                            PDF
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 6 -->
+                <div class="bib-card" data-cat="academic">
+                    <div class="bib-card-accent academic"></div>
+                    <div class="bib-card-body">
+                        <div class="bib-type academic">Nilai Pendidikan</div>
+                        <div class="bib-author">Efendi, A. N., &amp; Muttaqien, M. Z. (2017)</div>
+                        <div class="bib-ref">Educational Values in 'Hikayat Hang Tuah' Malay Folktale. <em>LEKSEMA:
+                                Jurnal Bahasa Dan Sastra</em>, 2(2), 131–143.</div>
+                        <div class="bib-desc">Mengidentifikasi nilai pendidikan dalam hikayat: agama, nasionalisme,
+                            integritas, otonomi, dan kerjasama. Berguna bagi pendidik internasional yang ingin
+                            mengadaptasi teks Melayu untuk materi pendidikan multikultural.</div>
+                        <a class="bib-link" href="https://doi.org/10.22515/ljbs.v2i2.646" target="_blank">
+                            <span class="material-symbols-outlined" style="font-size:.9rem">link</span> DOI
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 7 -->
+                <div class="bib-card" data-cat="academic">
+                    <div class="bib-card-accent academic"></div>
+                    <div class="bib-card-body">
+                        <div class="bib-type academic">Nilai Karakter</div>
+                        <div class="bib-author">Pratiwi, T., Suwandi, S., &amp; Wardhani, N. E. (2019)</div>
+                        <div class="bib-ref">Representation of The Character Value Of Wisdom, Justice, and Low
+                            Self-Esteem in The Tale Entitled Hang Tuah. <em>EAI</em>.</div>
+                        <div class="bib-desc">Menganalisis nilai karakter utama Hang Tuah: kebijaksanaan
+                            (<em>wisdom</em>), keadilan (<em>justice</em>), dan kerendahan hati. Membantu pembaca global
+                            memahami dimensi moral hikayat di luar sekadar kepahlawanan. Cocok untuk aplikasi edukasi
+                            yang menekankan <em>local wisdom</em>.</div>
+                        <a class="bib-link" href="https://eudl.eu/doi/10.4108/eai.27-4-2019.2286926" target="_blank">
+                            <span class="material-symbols-outlined" style="font-size:.9rem">link</span> Lihat Artikel
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 8 -->
+                <div class="bib-card" data-cat="digital">
+                    <div class="bib-card-accent digital"></div>
+                    <div class="bib-card-body">
+                        <div class="bib-type digital">Warisan Dunia UNESCO</div>
+                        <div class="bib-author">UNESCO. (2001)</div>
+                        <div class="bib-ref">Hikayat Hang Tuah [Memory of the World Register]. Paris: UNESCO.</div>
+                        <div class="bib-desc">Pengakuan resmi UNESCO menjadikan hikayat ini sebagai warisan dunia.
+                            Deskripsi UNESCO menekankan hikayat sebagai epik tradisional Melayu yang menceritakan
+                            kesetiaan, ksatria, dan kepatuhan terhadap tradisi — "pintu masuk" bagi peneliti
+                            internasional yang baru mengenal teks Melayu.</div>
+                        <a class="bib-link" href="https://www.unesco.org/en/memory-world/hikayat-hang-tuah"
+                            target="_blank">
+                            <span class="material-symbols-outlined" style="font-size:.9rem">language</span> UNESCO
+                            Portal
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== VIDEO SECTION ===== -->
+    <section id="video">
+        <div class="container">
+            <div class="video-inner">
+                <span class="section-tag" style="color:var(--gold-light);border-color:rgba(201,168,76,.4)">Dokumentasi
+                    Proyek</span>
+                <h2>Video Pengerjaan &amp; Digitalisasi</h2>
+                <p>Rekaman proses penelitian, digitalisasi, dan analisis naskah Hikayat Hang Tuah.</p>
+
+                <div class="video-wrapper">
+                    <!-- Silakan ganti src di bawah dengan lokasi file video dokumentasi kelompok Anda (contoh: video-dokumentasi.mp4) -->
+                    <video controls preload="metadata">
+                        <source src="video-dokumentasi.mp4" type="video/mp4">
+                        Browser Anda tidak mendukung pemutaran video HTML5. Silakan ganti browser atau ganti dengan
+                        format video yang didukung.
+                    </video>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== MEMBERS SECTION ===== -->
+    <section id="members">
+        <div class="container">
+            <div class="members-header">
+                <span class="section-tag">Kelompok PBL Filologi</span>
+                <h2>Kelompok 1</h2>
+                <p>Hikayat Hang Tuah</p>
+            </div>
+            <div class="members-grid">
+                <div class="member-card">
+                    <div class="member-avatar"><span class="material-symbols-outlined">person</span></div>
+                    <div class="member-name">Bintang Florensi Sirait</div>
+                    <div class="member-role">Ilmu Komunikasi</div>
+                    <div class="member-id">240904089</div>
+                </div>
+                <div class="member-card">
+                    <div class="member-avatar"><span class="material-symbols-outlined">person</span></div>
+                    <div class="member-name">Risa Septeiana E. Simbolon</div>
+                    <div class="member-role">Ilmu Komunikasi</div>
+                    <div class="member-id">240904072</div>
+                </div>
+                <div class="member-card">
+                    <div class="member-avatar"><span class="material-symbols-outlined">person</span></div>
+                    <div class="member-name">Nikita Paskah Butar-Butar</div>
+                    <div class="member-role">Ilmu Komunikasi</div>
+                    <div class="member-id">240904005</div>
+                </div>
+                <div class="member-card">
+                    <div class="member-avatar"><span class="material-symbols-outlined">person</span></div>
+                    <div class="member-name">Dhea Chintya</div>
+                    <div class="member-role">Ilmu Komunikasi</div>
+                    <div class="member-id">240904016</div>
+                </div>
+                <div class="member-card">
+                    <div class="member-avatar"><span class="material-symbols-outlined">person</span></div>
+                    <div class="member-name">Grace Deo Valensia Sirait</div>
+                    <div class="member-role">Ilmu Komunikasi</div>
+                    <div class="member-id">240904064</div>
+                </div>
+                <div class="member-card">
+                    <div class="member-avatar"><span class="material-symbols-outlined">person</span></div>
+                    <div class="member-name">Mesya Nathania K.T.</div>
+                    <div class="member-role">Perpustakaan &amp; Sains Informasi</div>
+                    <div class="member-id">240709068</div>
+                </div>
+                <div class="member-card">
+                    <div class="member-avatar"><span class="material-symbols-outlined">person</span></div>
+                    <div class="member-name">Hesya Anandita Tanjung</div>
+                    <div class="member-role">Perpustakaan &amp; Sains Informasi</div>
+                    <div class="member-id">240709032</div>
+                </div>
+                <div class="member-card">
+                    <div class="member-avatar"><span class="material-symbols-outlined">person</span></div>
+                    <div class="member-name">Fatihah Rizqa Darmawan</div>
+                    <div class="member-role">Bahasa Mandarin</div>
+                    <div class="member-id">240710034</div>
+                </div>
+                <div class="member-card">
+                    <div class="member-avatar"><span class="material-symbols-outlined">person</span></div>
+                    <div class="member-name">Bima Arya</div>
+                    <div class="member-role">Perpustakaan</div>
+                    <div class="member-id">240709027</div>
+                </div>
+                <div class="member-card">
+                    <div class="member-avatar"><span class="material-symbols-outlined">person</span></div>
+                    <div class="member-name">Luan Nayoka Purba</div>
+                    <div class="member-role">Ilmu Komunikasi</div>
+                    <div class="member-id">240904095</div>
+                </div>
+                <div class="member-card">
+                    <div class="member-avatar"><span class="material-symbols-outlined">person</span></div>
+                    <div class="member-name">Yosia Marcel Koreshy</div>
+                    <div class="member-role">Teknologi Informasi</div>
+                    <div class="member-id">241402114</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== FOOTER ===== -->
+    <footer>
+        <div class="footer-inner">
+            <div>
+                <div class="footer-brand">FILOLOGI</div>
+                <p class="footer-copy">© 2026 Tugas Akhir
+                    Filologi.</p>
+            </div>
+            <div class="footer-links">
+                <a href="#manuscript">Naskah</a>
+                <a href="#bibliography">Bibliografi</a>
+                <a href="#video">Video</a>
+                <a href="#members">Anggota</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===== SCRIPTS ===== -->
+    <script>
+        // PDF.js setup
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+        let pdfDoc = null;
+        let currentPage = 1;
+        let totalPages = 0;
+        let renderTask = null;
+
+        const canvas = document.getElementById('flipbook-canvas');
+        const ctx = canvas.getContext('2d');
+        const loading = document.getElementById('pdf-loading');
+        const prevBtn = document.getElementById('fb-prev');
+        const nextBtn = document.getElementById('fb-next');
+        const zoomBtn = document.getElementById('fb-zoom-btn');
+        const pageInfo = document.getElementById('fb-page-info');
+
+        // Load PDF from local file using relative path
+        const PDF_PATH = 'Hikayat.pdf';
+
+        async function loadPDF() {
+            try {
+                const loadingTask = pdfjsLib.getDocument(PDF_PATH);
+                pdfDoc = await loadingTask.promise;
+                totalPages = pdfDoc.numPages;
+                loading.style.display = 'none';
+                canvas.style.display = 'block';
+                prevBtn.disabled = false;
+                nextBtn.disabled = false;
+                zoomBtn.disabled = false;
+                renderPage(1);
+            } catch (err) {
+                loading.innerHTML = `
+        <span class="material-symbols-outlined" style="font-size:2.5rem;color:var(--gold)">description</span>
+        <span style="font-size:.85rem;text-align:center;max-width:280px;color:rgba(255,255,255,.7)">
+          PDF perlu dibuka dari server lokal.<br>Buka <code style="background:rgba(255,255,255,.1);padding:.1rem .4rem;border-radius:4px">Hikayat.pdf</code> secara langsung<br>atau jalankan via server lokal.
+        </span>
+        <a href="Hikayat.pdf" target="_blank" style="color:var(--gold);font-size:.82rem;display:flex;align-items:center;gap:.3rem;text-decoration:none;border:1px solid rgba(201,168,76,.4);padding:.4rem 1rem;border-radius:99px">
+          <span class="material-symbols-outlined" style="font-size:1rem">open_in_new</span> Buka PDF Langsung
+        </a>`;
+            }
+        }
+
+        async function renderPage(num, animate = false) {
+            if (renderTask) renderTask.cancel();
+
+            const page = await pdfDoc.getPage(num);
+            const stage = document.querySelector('.flipbook-stage');
+            const vp = page.getViewport({ scale: 1 });
+            const scale = Math.min((stage.clientWidth - 40) / vp.width, 520 / vp.height);
+            const viewport = page.getViewport({ scale });
+
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+
+            if (animate) {
+                canvas.classList.add('flip-anim');
+                setTimeout(() => canvas.classList.remove('flip-anim'), 420);
+            }
+
+            renderTask = page.render({ canvasContext: ctx, viewport });
+            await renderTask.promise;
+
+            currentPage = num;
+            pageInfo.textContent = `${currentPage} / ${totalPages}`;
+            prevBtn.disabled = currentPage <= 1;
+            nextBtn.disabled = currentPage >= totalPages;
+
+            // sync zoom page
+            zoomCurrentPage = currentPage;
+        }
+
+        prevBtn.addEventListener('click', () => {
+            if (currentPage > 1) renderPage(currentPage - 1, true);
+        });
+        nextBtn.addEventListener('click', () => {
+            if (currentPage < totalPages) renderPage(currentPage + 1, true);
+        });
+
+        // keyboard nav
+        document.addEventListener('keydown', e => {
+            if (document.getElementById('zoom-overlay').classList.contains('active')) return;
+            if (e.key === 'ArrowRight' && currentPage < totalPages) renderPage(currentPage + 1, true);
+            if (e.key === 'ArrowLeft' && currentPage > 1) renderPage(currentPage - 1, true);
+        });
+
+        // ===== ZOOM / PRESENTATION MODE =====
+        const overlay = document.getElementById('zoom-overlay');
+        const zoomCanvas = document.getElementById('zoom-canvas');
+        const zoomCtx = zoomCanvas.getContext('2d');
+        let zoomScale = 1.0;
+        let zoomCurrentPage = 1;
+
+        async function renderZoomPage(num) {
+            if (!pdfDoc) return;
+            const page = await pdfDoc.getPage(num);
+            const vp = page.getViewport({ scale: 1 });
+            const maxW = window.innerWidth * .88;
+            const maxH = window.innerHeight * .82;
+            const scale = Math.min(maxW / vp.width, maxH / vp.height) * zoomScale;
+            const viewport = page.getViewport({ scale });
+            zoomCanvas.width = viewport.width;
+            zoomCanvas.height = viewport.height;
+            await page.render({ canvasContext: zoomCtx, viewport }).promise;
+            zoomCurrentPage = num;
+            document.getElementById('zoom-percent').textContent = Math.round(zoomScale * 100) + '%';
+            document.getElementById('zoom-prev').disabled = zoomCurrentPage <= 1;
+            document.getElementById('zoom-next').disabled = zoomCurrentPage >= totalPages;
+        }
+
+        function openZoom() {
+            zoomScale = 1.0;
+            overlay.classList.add('active');
+            renderZoomPage(currentPage);
+        }
+
+        zoomBtn.addEventListener('click', openZoom);
+        canvas.addEventListener('click', () => { if (!canvas.style.display || canvas.style.display !== 'none') openZoom(); });
+
+        document.getElementById('zoom-close').addEventListener('click', () => overlay.classList.remove('active'));
+        overlay.addEventListener('click', e => { if (e.target === overlay) overlay.classList.remove('active'); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') overlay.classList.remove('active'); });
+
+        document.getElementById('zoom-in-btn').addEventListener('click', () => { zoomScale = Math.min(zoomScale + .25, 4); renderZoomPage(zoomCurrentPage); });
+        document.getElementById('zoom-out-btn').addEventListener('click', () => { zoomScale = Math.max(zoomScale - .25, .5); renderZoomPage(zoomCurrentPage); });
+        document.getElementById('zoom-fit-btn').addEventListener('click', () => { zoomScale = 1; renderZoomPage(zoomCurrentPage); });
+        document.getElementById('zoom-prev').addEventListener('click', () => { if (zoomCurrentPage > 1) renderZoomPage(zoomCurrentPage - 1); });
+        document.getElementById('zoom-next').addEventListener('click', () => { if (zoomCurrentPage < totalPages) renderZoomPage(zoomCurrentPage + 1); });
+
+        // Keyboard in zoom mode
+        document.addEventListener('keydown', e => {
+            if (!overlay.classList.contains('active')) return;
+            if (e.key === 'ArrowRight') { if (zoomCurrentPage < totalPages) renderZoomPage(zoomCurrentPage + 1); }
+            if (e.key === 'ArrowLeft') { if (zoomCurrentPage > 1) renderZoomPage(zoomCurrentPage - 1); }
+            if (e.key === '+' || e.key === '=') { zoomScale = Math.min(zoomScale + .25, 4); renderZoomPage(zoomCurrentPage); }
+            if (e.key === '-') { zoomScale = Math.max(zoomScale - .25, .5); renderZoomPage(zoomCurrentPage); }
+        });
+
+        // ===== BIBLIOGRAPHY FILTER =====
+        const chips = document.querySelectorAll('.bib-chip');
+        const cards = document.querySelectorAll('.bib-card');
+
+        chips.forEach(chip => {
+            chip.addEventListener('click', () => {
+                chips.forEach(c => c.classList.remove('active'));
+                chip.classList.add('active');
+                const filter = chip.dataset.filter;
+                cards.forEach(card => {
+                    const show = filter === 'all' || card.dataset.cat === filter;
+                    card.style.display = show ? 'grid' : 'none';
+                    card.style.animation = show ? 'fadeIn .3s ease' : 'none';
+                });
+            });
+        });
+
+        // ===== SMOOTH SCROLL =====
+        document.querySelectorAll('a[href^="#"]').forEach(a => {
+            a.addEventListener('click', e => {
+                const target = document.querySelector(a.getAttribute('href'));
+                if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth' }); }
+            });
+        });
+
+        // ===== SCROLL PARALLAX (subtle) =====
+        document.addEventListener('scroll', () => {
+            const heroImg = document.querySelector('.hero-img-card img');
+            if (heroImg) heroImg.style.transform = `scale(${1 + window.scrollY * .00015})`;
+        });
+
+        // ===== INIT =====
+        loadPDF();
+    </script>
+
+    <style>
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        /* ===== VIDEO WRAPPER ===== */
+        .video-wrapper {
+            max-width: 820px;
+            margin: 0 auto;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(201, 168, 76, .25);
+            background: #000;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, .5);
+            aspect-ratio: 16 / 9;
+            position: relative;
+        }
+
+        .video-wrapper video {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: contain;
+            background: #000;
+        }
+
+
+        /* ===== MOBILE RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .flipbook-toolbar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .flipbook-controls {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .members-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+
+            .bib-card-body {
+                padding: 1.2rem;
+            }
+
+            .footer-inner {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .footer-links {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 1rem;
+            }
+
+            #hero {
+                min-height: auto;
+                padding: 6rem 0 4rem;
+            }
+
+            .hero-inner {
+                padding: 3rem 1.5rem;
+            }
+
+            .hero-title {
+                font-size: 2rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .members-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: .75rem;
+            }
+
+            .member-card {
+                padding: 1.2rem .8rem;
+            }
+
+
+            .flipbook-stage {
+                min-height: 320px;
+            }
+
+            #flipbook-canvas {
+                max-height: 320px;
+            }
+
+
+            .bib-filter {
+                gap: .4rem;
+            }
+
+            .bib-chip {
+                font-size: .72rem;
+                padding: .3rem .75rem;
+            }
+        }
+    </style>
+
+</body>
+
+</html>
