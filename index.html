@@ -1366,13 +1366,8 @@
                 <h2>Video Pengerjaan &amp; Digitalisasi</h2>
                 <p>Rekaman proses penelitian, digitalisasi, dan analisis naskah Hikayat Hang Tuah.</p>
 
-                <div class="video-wrapper">
-                    <!-- Silakan ganti src di bawah dengan lokasi file video dokumentasi kelompok Anda (contoh: video-dokumentasi.mp4) -->
-                    <video controls preload="metadata">
-                        <source src="WhatsApp Video 2026-06-08 at 16.52.10.mp4" type="video/mp4">
-                        Browser Anda tidak mendukung pemutaran video HTML5. Silakan ganti browser atau ganti dengan
-                        format video yang didukung.
-                    </video>
+                <div class="video-wrapper" style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; max-width: 800px; margin: 0 auto; border-radius: 12px; box-shadow: var(--shadow-lg);">
+                    <iframe src="https://drive.google.com/file/d/1EEb7zjy-tmaMCQ1Sj84vyN31HyNQjG-P/preview" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; border-radius: 12px;" allow="autoplay" allowfullscreen></iframe>
                 </div>
 
             </div>
@@ -1509,22 +1504,22 @@
                 renderPage(1);
             } catch (err) {
                 console.warn("Gagal memuat PDF menggunakan PDF.js (karena pembatasan CORS file lokal). Menggunakan penampil iframe bawaan browser.", err);
-                
+
                 // Sembunyikan loading spinner dan canvas
                 loading.style.display = 'none';
                 canvas.style.display = 'none';
-                
+
                 // Sembunyikan tombol kontrol flipbook karena kita memakai penampil native
                 const controls = document.querySelector('.flipbook-controls');
                 if (controls) {
                     controls.style.display = 'none';
                 }
-                
+
                 const title = document.querySelector('.flipbook-title');
                 if (title) {
                     title.innerHTML = `<span class="material-symbols-outlined" style="font-size:1.1rem">picture_as_pdf</span> Hikayat Hang Tuah &mdash; Penampil PDF`;
                 }
-                
+
                 // Sematkan PDF langsung menggunakan iframe
                 const stage = document.querySelector('.flipbook-stage');
                 if (stage) {
